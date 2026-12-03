@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 
 using Cicee.CiEnv;
 using Cicee.Dependencies;
-using Cicee.Edges.Processes;
 
 using LanguageExt.Common;
 
@@ -15,9 +14,8 @@ public static class CommandDependenciesExtensions
     TryAddCiceeLocalToolAsync(this ICommandDependencies dependencies, string projectRoot)
   {
     return await (await dependencies
-      .DoesFileExist(GetDotnetToolManifestPath())
-      .BindAsync(
-        async manifestExists => manifestExists
+        .DoesFileExist(GetDotnetToolManifestPath())
+        .BindAsync(async manifestExists => manifestExists
           ? new ProcessExecResult()
           : await dependencies.ProcessExecutor(
             new ProcessExecRequest
@@ -25,10 +23,11 @@ public static class CommandDependenciesExtensions
               FileName = "dotnet", WorkingDirectory = projectRoot, Arguments = "new tool-manifest"
             }
           )
-      )).BindAsync(
-      manifestInstallResult => IsCiceeInstalled()
-        .BindAsync<bool, (ProcessExecResult, ProcessExecResult)>(
-          async isCiceeInstalled => (await dependencies.ProcessExecutor(
+        )
+      )
+      .BindAsync(manifestInstallResult => IsCiceeInstalled()
+        .BindAsync<bool, (ProcessExecResult, ProcessExecResult)>(async isCiceeInstalled =>
+          (await dependencies.ProcessExecutor(
             new ProcessExecRequest
             {
               FileName = "dotnet",
@@ -43,9 +42,9 @@ public static class CommandDependenciesExtensions
             }
           )).Map(ciceeInstallResult => (toolInstallResult: manifestInstallResult, ciceeInstallResult))
         )
-    );
+      );
 
-    string GetDotnetToolManifestPath()
+    string GetLegacyDotnetToolManifestPath()
     {
       return dependencies.CombinePath(
         dependencies.CombinePath(projectRoot, suffix: ".config"),
@@ -53,13 +52,21 @@ public static class CommandDependenciesExtensions
       );
     }
 
+    string GetDotnetToolManifestPath()
+    {
+      return dependencies.CombinePath(
+        projectRoot,
+        suffix: "dotnet-tools.json"
+      );
+    }
+
     Result<bool> IsCiceeInstalled()
     {
+      // New .slnx installations (.NET 10) put the dotnet-tools.json file in the solution root.
       return dependencies
         .TryLoadFileString(GetDotnetToolManifestPath())
-        .Map(
-          content => content.Contains(value: "cicee", StringComparison.InvariantCultureIgnoreCase)
-        );
+        .BindFailure(failure => dependencies.TryLoadFileString(GetLegacyDotnetToolManifestPath()))
+        .Map(content => content.Contains(value: "cicee", StringComparison.InvariantCultureIgnoreCase));
     }
   }
 
@@ -75,8 +82,7 @@ public static class CommandDependenciesExtensions
       ? new Result<string>(metadataFile)
       : (await Json
         .TrySerialize(metadata)
-        .BindAsync(
-          json => dependencies.TryWriteFileStringAsync((FileName: metadataFile, Content: json))
+        .BindAsync(json => dependencies.TryWriteFileStringAsync((FileName: metadataFile, Content: json))
         )).Map(result => result.FileName);
   }
 }
