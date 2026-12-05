@@ -1,6 +1,5 @@
 using System;
 using System.CommandLine;
-using System.CommandLine.Binding;
 using System.Linq;
 
 using Cicee.Commands.Exec;
@@ -14,6 +13,8 @@ namespace Cicee.Tests.Unit.Commands.Exec;
 
 public static class ExecCommandTests
 {
+  #region Nested type: Create
+
   public class Create
   {
     [Fact]
@@ -25,62 +26,56 @@ public static class ExecCommandTests
         new[]
         {
           new OptionValues(
-            Name: "project-root",
+            Name: "--project-root",
             Description: "Project repository root directory",
             new[]
             {
-              "--project-root",
               "-p"
             },
             IsRequired: true
           ),
           new OptionValues(
-            Name: "command",
+            Name: "--command",
             Description: "Execution command",
             new[]
             {
-              "--command",
               "-c"
             },
             IsRequired: false
           ),
           new OptionValues(
-            Name: "entrypoint",
+            Name: "--entrypoint",
             Description: "Execution entrypoint",
             new[]
             {
-              "--entrypoint",
               "-e"
             },
             IsRequired: false
           ),
           new OptionValues(
-            Name: "image",
+            Name: "--image",
             Description: "Execution image. Overrides $PROJECT_ROOT/ci/Dockerfile.",
             new[]
             {
-              "--image",
               "-i"
             },
             IsRequired: false
           ),
           new OptionValues(
-            Name: "harness",
+            Name: "--harness",
             Description:
             "Invocation harness. Determines if CICEE directly invokes Docker commands or uses a shell script to invoke Docker commands.",
             new[]
             {
-              "--harness",
               "-h"
             },
             IsRequired: false
           ),
           new OptionValues(
-            Name: "verbosity",
+            Name: "--verbosity",
             Description: "Execution progress verbosity. Only applicable when using 'Direct' harness.",
             new[]
             {
-              "--verbosity",
               "-v"
             },
             IsRequired: false
@@ -109,10 +104,13 @@ public static class ExecCommandTests
       Command command = ExecCommand.Create(dependencies);
       string expected = projectRoot;
 
-      object? actual = (command.Options.Single(option => option.Name == "project-root") as IValueDescriptor)
+      object? actual = command
+        .Options.Single(option => option.Name == "--project-root")
         .GetDefaultValue();
 
       Assert.Equal(expected, actual);
     }
   }
+
+  #endregion
 }

@@ -8,22 +8,20 @@ public static class LibExecCommand
 {
   public const string LibExecName = "exec";
 
-  public static string GetDescription(ICommandDependencies dependencies){
-    return $"Execute a command within a shell which has the CICEE CI shell library ({dependencies.GetLibraryRootPath()}) and is initialized for the project environment.";
+  public static string GetDescription(ICommandDependencies dependencies)
+  {
+    return
+      $"Execute a command within a shell which has the CICEE CI shell library ({dependencies.GetLibraryRootPath()}) and is initialized for the project environment.";
   }
 
   private static Option<string> ShellCommandOption()
   {
     return new Option<string>(
-      new[]
-      {
-        "--command",
-        "-c"
-      },
-      description: "Shell command"
+      name: "--command",
+      "-c"
     )
     {
-      IsRequired = true
+      Description = "Shell command", Required = true
     };
   }
 
@@ -38,18 +36,13 @@ public static class LibExecCommand
       shellOption, commandOption, projectRootOption, metadataOption
     };
 
-    command.SetHandler(
-      (templateValue, commandValue, projectRootValue, metadataValue) => LibExecEntrypoint.HandleAsync(
+    command.SetAction(parseResult => LibExecEntrypoint.HandleAsync(
         dependencies,
-        templateValue,
-        commandValue,
-        projectRootValue,
-        metadataValue
-      ),
-      shellOption,
-      commandOption,
-      projectRootOption,
-      metadataOption
+        parseResult.GetValue(shellOption),
+        parseResult.GetRequiredValue(commandOption),
+        parseResult.GetRequiredValue(projectRootOption),
+        parseResult.GetRequiredValue(metadataOption)
+      )
     );
 
     return command;

@@ -14,32 +14,24 @@ public static class MetaVersionSetCommand
   private static Option<System.Version> IncrementOption()
   {
     return new Option<System.Version>(
-      new[]
-      {
-        "--version",
-        "-v"
-      },
-      description: "New version in SemVer 2.0 release format. E.g., '2.3.1'."
+      name: "--version",
+      "-v"
     )
     {
-      IsRequired = true
+      Description = "New version in SemVer 2.0 release format. E.g., '2.3.1'.", Required = true
     };
   }
 
   private static Option<System.Version?> CreateVersionOption()
   {
     return new Option<System.Version?>(
-      new[]
-      {
-        "--version",
-        "-v"
-      },
-      ParseArgument,
-      isDefault: true,
-      description: "New version in SemVer 2.0 release format. E.g., '2.3.1'."
+      name: "--version",
+      "-v"
     )
     {
-      IsRequired = true
+      DefaultValueFactory = ParseArgument,
+      Description = "New version in SemVer 2.0 release format. E.g., '2.3.1'.",
+      Required = true
     };
 
     System.Version? ParseArgument(ArgumentResult result)
@@ -71,8 +63,9 @@ public static class MetaVersionSetCommand
         return version;
       }
 
-      result.ErrorMessage =
-        $"Invalid version format '{initialTokenValue}'. Use complete Major.Minor.Patch, e.g., '2.3.1' or '4.0.0'.";
+      result.AddError(
+        $"Invalid version format '{initialTokenValue}'. Use complete Major.Minor.Patch, e.g., '2.3.1' or '4.0.0'."
+      );
 
       return null;
     }
@@ -87,7 +80,14 @@ public static class MetaVersionSetCommand
     {
       projectMetadata, dryRun, versionOption
     };
-    command.SetHandler(MetaVersionSetEntrypoint.CreateHandler(dependencies), projectMetadata, dryRun, versionOption);
+    command.SetAction(parseResult => MetaVersionSetEntrypoint
+      .CreateHandler(dependencies)
+      .Invoke(
+        parseResult.GetRequiredValue(projectMetadata),
+        parseResult.GetValue(dryRun),
+        parseResult.GetValue(versionOption)
+      )
+    );
 
     return command;
   }

@@ -6,27 +6,33 @@ namespace Cicee.Commands;
 
 public static class ShellOption
 {
-  private static readonly string[] Aliases =
-  {
-    "--shell",
-    "-s"
-  };
+  private const string commandName = "--shell";
+  private const string shortAlias = "-s";
 
   public static Option<LibraryShellTemplate?> CreateOptional()
   {
-    Option<LibraryShellTemplate?> option = new(Aliases, () => LibraryShellTemplate.Bash, description: "Shell template.")
+    Option<LibraryShellTemplate?> option = new(
+      commandName,
+      shortAlias
+    )
     {
-      IsRequired = false
+      DefaultValueFactory = argumentResult => LibraryShellTemplate.Bash,
+      Description = "Shell template.",
+      Required = false
     };
+
     return option;
   }
 
   public static Option<LibraryShellTemplate> CreateRequired()
   {
-    Option<LibraryShellTemplate> option = new(Aliases, () => LibraryShellTemplate.Bash, description: "Shell template.")
+    Option<LibraryShellTemplate> option = new(commandName, shortAlias)
     {
-      IsRequired = true
+      DefaultValueFactory = argumentResult => LibraryShellTemplate.Bash,
+      Description = "Shell template.",
+      Required = true
     };
+
     return option;
   }
 }

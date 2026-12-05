@@ -9,14 +9,6 @@ internal static class VariablesOptions
   private const string NameOptionShort = "-n";
   private const string NameOptionDescription = "Environment variable name.";
 
-  private static string[] CreateNameAliases()
-  {
-    return new[]
-    {
-      NameOptionName,
-      NameOptionShort
-    };
-  }
 
   public static Option<string?> CreateDefaultValueOption()
   {
@@ -24,41 +16,47 @@ internal static class VariablesOptions
     const string optionName = "--default";
     const string optionShort = "-v";
     const string optionDescription = "Default environment variable value.";
+
     return new Option<string?>(
-      new[]
-      {
-        optionVerbose,
-        optionName,
-        optionShort
-      },
-      () => null,
-      optionDescription
-    );
+      optionName,
+      optionVerbose,
+      optionShort
+    )
+    {
+      DefaultValueFactory = argumentResult => null, Description = optionDescription
+    };
   }
 
   private static void ValidateRequiredName(OptionResult result)
   {
     if (string.IsNullOrWhiteSpace(result.GetValueOrDefault<string?>()))
     {
-      result.ErrorMessage = "Name is required.";
+      result.AddError(errorMessage: "Name is required.");
     }
   }
 
   public static Option<string> CreateNameRequired(string? description = null)
   {
-    Option<string> option = new(CreateNameAliases(), description ?? NameOptionDescription)
+    Option<string> option = new(
+      NameOptionName,
+      NameOptionShort
+    )
     {
-      IsRequired = true
+      Description = description ?? NameOptionDescription, Required = true
     };
-    option.AddValidator(ValidateRequiredName);
+    option.Validators.Add(ValidateRequiredName);
+
     return option;
   }
 
   public static Option<string?> CreateNameOptional(string? description = null)
   {
-    return new Option<string?>(CreateNameAliases(), () => null, description ?? NameOptionDescription)
+    return new Option<string?>(
+      NameOptionName,
+      NameOptionShort
+    )
     {
-      IsRequired = false
+      DefaultValueFactory = argumentResult => null, Description = description ?? NameOptionDescription, Required = false
     };
   }
 }

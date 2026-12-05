@@ -6,6 +6,8 @@ namespace Cicee.Tests.Unit.Commands.Init;
 
 public static class InitCommandTests
 {
+  #region Nested type: Create
+
   public class Create
   {
     [Fact]
@@ -17,31 +19,28 @@ public static class InitCommandTests
         new[]
         {
           new OptionValues(
-            Name: "project-root",
+            Name: "--project-root",
             Description: "Project repository root directory",
             new[]
             {
-              "--project-root",
               "-p"
             },
             IsRequired: true
           ),
           new OptionValues(
-            Name: "image",
+            Name: "--image",
             Description: "Base CI image for $PROJECT_ROOT/ci/Dockerfile.",
             new[]
             {
-              "--image",
               "-i"
             },
             IsRequired: false
           ),
           new OptionValues(
-            Name: "force",
+            Name: "--force",
             Description: "Force writing files. Overwrites files which already exist.",
             new[]
             {
-              "--force",
               "-f"
             },
             IsRequired: false
@@ -53,4 +52,6 @@ public static class InitCommandTests
       Assert.Equal(expected, actual);
     }
   }
+
+  #endregion
 }

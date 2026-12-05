@@ -12,16 +12,13 @@ public static class MetaVersionBumpCommand
   private static Option<SemVerIncrement> IncrementOption()
   {
     return new Option<SemVerIncrement>(
-      new[]
-      {
-        "--increment",
-        "-i"
-      },
-      () => SemVerIncrement.Minor,
-      description: "SemVer increment by which to modify version. E.g., 'Minor' would bump 2.3.1 to 2.4.0."
+      name: "--increment",
+      "-i"
     )
     {
-      IsRequired = true
+      DefaultValueFactory = parseResult => SemVerIncrement.Minor,
+      Description = "SemVer increment by which to modify version. E.g., 'Minor' would bump 2.3.1 to 2.4.0.",
+      Required = true
     };
   }
 
@@ -34,7 +31,16 @@ public static class MetaVersionBumpCommand
     {
       projectMetadata, dryRun, increment
     };
-    command.SetHandler(MetaVersionBumpEntrypoint.CreateHandler(dependencies), projectMetadata, dryRun, increment);
+    command.SetAction(parseResult => MetaVersionBumpEntrypoint
+      .CreateHandler(
+        dependencies
+      )
+      .Invoke(
+        parseResult.GetRequiredValue(projectMetadata),
+        parseResult.GetValue(dryRun),
+        parseResult.GetValue(increment)
+      )
+    );
 
     return command;
   }

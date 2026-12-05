@@ -11,31 +11,22 @@ public static class RepositoryCommand
   private static Option<string?> ImageOption()
   {
     return new Option<string?>(
-      new[]
-      {
-        "--image",
-        "-i"
-      },
-      description: "Base CI image for $PROJECT_ROOT/ci/Dockerfile."
+      name: "--image",
+      "-i"
     )
     {
-      IsRequired = false
+      Description = "Base CI image for $PROJECT_ROOT/ci/Dockerfile.", Required = false
     };
   }
 
   private static Option<bool> InitCiLibOption()
   {
     return new Option<bool>(
-      new[]
-      {
-        "--ci-lib",
-        "-l"
-      },
-      () => false,
-      TemplateLibCommand.Description
+      name: "--ci-lib",
+      "-l"
     )
     {
-      IsRequired = false
+      DefaultValueFactory = argumentResult => false, Description = TemplateLibCommand.Description, Required = false
     };
   }
 
@@ -58,20 +49,14 @@ public static class RepositoryCommand
       initCiLib,
       shell
     };
-    command.SetHandler(
-      (root, imageName, forceValue, initValue, shellValue) => RepositoryEntrypoint.HandleAsync(
+    command.SetAction(parseResult => RepositoryEntrypoint.HandleAsync(
         dependencies,
-        root,
-        imageName,
-        forceValue,
-        initValue,
-        shellValue
-      ),
-      projectRoot,
-      image,
-      force,
-      initCiLib,
-      shell
+        parseResult.GetRequiredValue(projectRoot),
+        parseResult.GetValue(image),
+        parseResult.GetValue(force),
+        parseResult.GetValue(initCiLib),
+        parseResult.GetValue(shell)
+      )
     );
 
     return command;

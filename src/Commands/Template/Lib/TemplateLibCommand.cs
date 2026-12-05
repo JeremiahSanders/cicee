@@ -19,16 +19,12 @@ public static class TemplateLibCommand
     {
       projectRoot, shell, force
     };
-    command.SetHandler(
-      (rootValue, shellValue, forceValue) => TemplateLibEntrypoint.HandleAsync(
+    command.SetAction(parseResult => TemplateLibEntrypoint.HandleAsync(
         dependencies,
-        rootValue,
-        shellValue,
-        forceValue
-      ),
-      projectRoot,
-      shell,
-      force
+        parseResult.GetRequiredValue(projectRoot),
+        parseResult.GetValue(shell),
+        parseResult.GetValue(force)
+      )
     );
 
     return command;

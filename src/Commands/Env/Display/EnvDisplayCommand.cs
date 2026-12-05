@@ -14,7 +14,10 @@ public static class EnvDisplayCommand
       projectMetadataOption
     };
 
-    command.SetHandler(EnvDisplayEntrypoint.CreateHandler(dependencies), projectMetadataOption);
+    command.SetAction(parseResult => EnvDisplayEntrypoint
+      .CreateHandler(dependencies)
+      .Invoke(parseResult.GetRequiredValue(projectMetadataOption))
+    );
 
     return command;
   }

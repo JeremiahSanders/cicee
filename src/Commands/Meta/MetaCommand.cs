@@ -12,8 +12,8 @@ public static class MetaCommand
   {
     Command command = new(name: "meta", description: "Commands interacting with project metadata.");
 
-    command.AddCommand(CiEnvironmentCommand.Create(dependencies));
-    command.AddCommand(MetaVersionCommand.Create(dependencies));
+    command.Add(CiEnvironmentCommand.Create(dependencies));
+    command.Add(MetaVersionCommand.Create(dependencies));
 
     return command;
   }

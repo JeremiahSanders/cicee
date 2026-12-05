@@ -7,6 +7,8 @@ namespace Cicee.Tests.Unit.Commands;
 
 public record OptionValues(string Name, string? Description, IReadOnlyCollection<string> Aliases, bool IsRequired)
 {
+  #region IEquatable<OptionValues?> Members
+
   public virtual bool Equals(OptionValues? other)
   {
     if (ReferenceEquals(objA: null, other))
@@ -23,6 +25,8 @@ public record OptionValues(string Name, string? Description, IReadOnlyCollection
            IsRequired == other.IsRequired;
   }
 
+  #endregion
+
   public override int GetHashCode()
   {
     return HashCode.Combine(Name, Description, Aliases, IsRequired);
@@ -30,6 +34,6 @@ public record OptionValues(string Name, string? Description, IReadOnlyCollection
 
   public static OptionValues FromOption(Option option)
   {
-    return new OptionValues(option.Name, option.Description, option.Aliases, option.IsRequired);
+    return new OptionValues(option.Name, option.Description, option.Aliases.ToList(), option.Required);
   }
 }

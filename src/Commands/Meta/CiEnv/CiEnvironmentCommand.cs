@@ -13,10 +13,15 @@ public static class CiEnvironmentCommand
 
   public static Command Create(ICommandDependencies dependencies)
   {
-    Command command = new(CommandName, CommandDescription);
-    command.AddAlias(CommandAlias);
+    Command command = new(CommandName, CommandDescription)
+    {
+      Aliases =
+      {
+        CommandAlias
+      }
+    };
 
-    command.AddCommand(VariablesCommand.Create(dependencies));
+    command.Add(VariablesCommand.Create(dependencies));
 
     return command;
   }

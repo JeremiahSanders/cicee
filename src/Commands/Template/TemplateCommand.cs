@@ -14,8 +14,8 @@ public static class TemplateCommand
       name: "template",
       description: "Commands working with project continuous integration templates."
     );
-    command.AddCommand(TemplateInitCommand.Create(dependencies));
-    command.AddCommand(TemplateLibCommand.Create(dependencies));
+    command.Add(TemplateInitCommand.Create(dependencies));
+    command.Add(TemplateLibCommand.Create(dependencies));
 
     return command;
   }

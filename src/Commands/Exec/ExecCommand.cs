@@ -9,79 +9,60 @@ public static class ExecCommand
   private static Option<string> ServiceCommandOption()
   {
     return new Option<string>(
-      new[]
-      {
-        "--command",
-        "-c"
-      },
-      description: "Execution command"
+      name: "--command",
+      "-c"
     )
     {
-      IsRequired = false
+      Description = "Execution command", Required = false
     };
   }
 
   private static Option<string?> ServiceEntrypointOption()
   {
     return new Option<string?>(
-      new[]
-      {
-        "--entrypoint",
-        "-e"
-      },
-      description: "Execution entrypoint"
+      name: "--entrypoint",
+      "-e"
     )
     {
-      IsRequired = false
+      Description = "Execution entrypoint", Required = false
     };
   }
 
   private static Option<string?> ImageOption()
   {
     return new Option<string?>(
-      new[]
-      {
-        "--image",
-        "-i"
-      },
-      description: "Execution image. Overrides $PROJECT_ROOT/ci/Dockerfile."
+      name: "--image",
+      "-i"
     )
     {
-      IsRequired = false
+      Description = "Execution image. Overrides $PROJECT_ROOT/ci/Dockerfile.", Required = false
     };
   }
 
   private static Option<ExecInvocationHarness> InvocationHarnessOption()
   {
     return new Option<ExecInvocationHarness>(
-      new[]
-      {
-        "--harness",
-        "-h"
-      },
-      () => ExecInvocationHarness.Direct,
-      description:
-      "Invocation harness. Determines if CICEE directly invokes Docker commands or uses a shell script to invoke Docker commands."
+      name: "--harness",
+      "-h"
     )
     {
-      IsRequired = false
+      DefaultValueFactory = argumentResult => ExecInvocationHarness.Direct,
+      Description =
+        "Invocation harness. Determines if CICEE directly invokes Docker commands or uses a shell script to invoke Docker commands.",
+      Required = false
     };
   }
 
   private static Option<ExecVerbosity> VerbosityOption()
   {
     return new Option<ExecVerbosity>(
-      new[]
-      {
-        "--verbosity",
-        "-v"
-      },
-      () => ExecVerbosity.Normal,
-      description:
-      "Execution progress verbosity. Only applicable when using 'Direct' harness."
+      name: "--verbosity",
+      "-v"
     )
     {
-      IsRequired = false
+      DefaultValueFactory = argumentResult => ExecVerbosity.Normal,
+      Description = "Execution progress verbosity. Only applicable when using 'Direct' harness.",
+      Required = false
     };
   }
 
@@ -102,23 +83,18 @@ public static class ExecCommand
       harness,
       verbosity
     };
-    command.SetHandler<string, string?, string?, string?, ExecInvocationHarness, ExecVerbosity>(
-      (rootValue, commandValue, entrypointValue, imageValue, harnessValue, verbosityValue) => ExecEntrypoint.HandleAsync(
+    command.SetAction(parseResult =>
+      ExecEntrypoint.HandleAsync(
         dependencies,
-        rootValue,
-        commandValue,
-        entrypointValue,
-        imageValue,
-        harnessValue,
-        verbosityValue
-      ),
-      projectRoot,
-      serviceCommand,
-      serviceEntrypoint,
-      image,
-      harness,
-      verbosity
+        parseResult.GetRequiredValue(projectRoot),
+        parseResult.GetValue(serviceCommand),
+        parseResult.GetValue(serviceEntrypoint),
+        parseResult.GetValue(image),
+        parseResult.GetValue(harness),
+        parseResult.GetValue(verbosity)
+      )
     );
+
     return command;
   }
 }

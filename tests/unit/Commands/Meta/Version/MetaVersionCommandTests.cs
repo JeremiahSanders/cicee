@@ -9,6 +9,8 @@ namespace Cicee.Tests.Unit.Commands.Meta.Version;
 
 public static class MetaVersionCommandTests
 {
+  #region Nested type: CreateTests
+
   public class CreateTests
   {
     [Fact]
@@ -20,11 +22,10 @@ public static class MetaVersionCommandTests
         new[]
         {
           new OptionValues(
-            Name: "metadata",
+            Name: "--metadata",
             Description: "Project metadata file path.",
             new[]
             {
-              "--metadata",
               "-m"
             },
             IsRequired: true
@@ -39,4 +40,6 @@ public static class MetaVersionCommandTests
       Assert.Equal(expected, actual);
     }
   }
+
+  #endregion
 }

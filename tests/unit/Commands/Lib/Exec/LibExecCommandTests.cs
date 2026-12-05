@@ -1,6 +1,5 @@
 using System;
 using System.CommandLine;
-using System.CommandLine.Binding;
 using System.Linq;
 
 using Cicee.Commands.Lib.Exec;
@@ -30,7 +29,8 @@ public class LibExecCommandTests
     Command command = LibExecCommand.Create(dependencies);
     string expected = projectRoot;
 
-    object? actual = (command.Options.Single(option => option.Name == "project-root") as IValueDescriptor)
+    object? actual = command
+      .Options.Single(option => option.Name == "--project-root")
       .GetDefaultValue();
 
     Assert.Equal(expected, actual);
@@ -52,7 +52,8 @@ public class LibExecCommandTests
     Command command = LibExecCommand.Create(dependencies);
     string expected = metadataFile;
 
-    object? actual = (command.Options.Single(option => option.Name == "metadata") as IValueDescriptor)
+    object? actual = command
+      .Options.Single(option => option.Name == "--metadata")
       .GetDefaultValue();
 
     Assert.Equal(expected, actual);
