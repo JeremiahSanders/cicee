@@ -9,21 +9,15 @@ namespace Cicee.Commands;
 internal static class ProjectRootOption
 {
   private const string Description = "Project repository root directory";
+  private const string commandName = "--project-root";
+  private const string shortAlias = "-p";
 
-  private static string[] CreateAliases()
-  {
-    return new[]
-    {
-      "--project-root",
-      "-p"
-    };
-  }
 
   public static Option<string> Of(Func<string> getDefaultValue)
   {
-    return new Option<string>(CreateAliases(), getDefaultValue, Description)
+    return new Option<string>(commandName, shortAlias)
     {
-      IsRequired = true
+      DefaultValueFactory = argumentResult => getDefaultValue(), Description = Description, Required = true
     };
   }
 
@@ -35,9 +29,11 @@ internal static class ProjectRootOption
 
   public static Option<string?> CreateOptional(ICommandDependencies dependencies)
   {
-    return new Option<string?>(CreateAliases(), () => InferProjectRoot(dependencies), Description)
+    return new Option<string?>(commandName, shortAlias)
     {
-      IsRequired = false
+      DefaultValueFactory = argumentResult => InferProjectRoot(dependencies),
+      Description = Description,
+      Required = false
     };
   }
 

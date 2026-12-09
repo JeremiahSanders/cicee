@@ -18,9 +18,12 @@ public static class LibCommand
     {
       shellOption
     };
-    command.SetHandler(LibEntrypoint.CreateHandler(dependencies), shellOption);
+    command.SetAction(parseResult => LibEntrypoint
+      .CreateHandler(dependencies)
+      .Invoke(parseResult.GetValue(shellOption))
+    );
 
-    command.AddCommand(LibExecCommand.Create(dependencies));
+    command.Add(LibExecCommand.Create(dependencies));
 
     return command;
   }

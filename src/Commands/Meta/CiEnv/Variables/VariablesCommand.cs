@@ -17,12 +17,12 @@ public static class VariablesCommand
   public static Command Create(ICommandDependencies dependencies)
   {
     Command command = new(CommandName, CommandDescription);
-    command.AddAlias(CommandAlias);
+    command.Aliases.Add(CommandAlias);
 
-    command.AddCommand(MetaCiEnvVarAddCommand.Create(dependencies));
-    command.AddCommand(MetaCiEnvVarRemoveCommand.Create(dependencies));
-    command.AddCommand(MetaCiEnvVarUpdateCommand.Create(dependencies));
-    command.AddCommand(MetaCiEnvVarListCommand.Create(dependencies));
+    command.Add(MetaCiEnvVarAddCommand.Create(dependencies));
+    command.Add(MetaCiEnvVarRemoveCommand.Create(dependencies));
+    command.Add(MetaCiEnvVarUpdateCommand.Create(dependencies));
+    command.Add(MetaCiEnvVarListCommand.Create(dependencies));
 
     return command;
   }

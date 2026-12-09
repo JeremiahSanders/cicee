@@ -20,9 +20,15 @@ public static class MetaCiEnvVarListCommand
     {
       projectMetadata, name
     };
-    command.AddAlias(CommandAlias);
+    command.Aliases.Add(CommandAlias);
 
-    command.SetHandler(MetaCiEnvVarListEntrypoint.CreateHandler(dependencies), projectMetadata, name);
+    command.SetAction(parseResult => MetaCiEnvVarListEntrypoint
+      .CreateHandler(dependencies)
+      .Invoke(
+        parseResult.GetRequiredValue(projectMetadata),
+        parseResult.GetRequiredValue(name)
+      )
+    );
 
     return command;
   }

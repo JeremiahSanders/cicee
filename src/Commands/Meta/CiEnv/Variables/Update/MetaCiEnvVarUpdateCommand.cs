@@ -26,14 +26,17 @@ public static class MetaCiEnvVarUpdateCommand
       secret,
       defaultValue
     };
-    command.SetHandler(
-      MetaCiEnvVarUpdateEntrypoint.CreateHandler(dependencies),
-      projectMetadata,
-      name,
-      description,
-      required,
-      secret,
-      defaultValue
+    command.SetAction(parseResult =>
+      MetaCiEnvVarUpdateEntrypoint
+        .CreateHandler(dependencies)
+        .Invoke(
+          parseResult.GetRequiredValue(projectMetadata),
+          parseResult.GetRequiredValue(name),
+          parseResult.GetValue(description),
+          parseResult.GetValue(required),
+          parseResult.GetValue(secret),
+          parseResult.GetValue(defaultValue)
+        )
     );
 
     return command;
@@ -46,14 +49,12 @@ public static class MetaCiEnvVarUpdateCommand
     const string optionDescription = "Is this environment variable secret?";
 
     return new Option<bool?>(
-      new[]
-      {
-        optionName,
-        optionShort
-      },
-      () => null,
-      optionDescription
-    );
+      optionName,
+      optionShort
+    )
+    {
+      DefaultValueFactory = argumentResult => null, Description = optionDescription
+    };
   }
 
   private static Option<bool?> CreateRequiredOption()
@@ -63,14 +64,12 @@ public static class MetaCiEnvVarUpdateCommand
     const string optionDescription = "Is this environment variable required?";
 
     return new Option<bool?>(
-      new[]
-      {
-        optionName,
-        optionShort
-      },
-      () => null,
-      optionDescription
-    );
+      optionName,
+      optionShort
+    )
+    {
+      DefaultValueFactory = argumentResult => null, Description = optionDescription
+    };
   }
 
   private static Option<string?> CreateDescriptionOption()
@@ -80,13 +79,11 @@ public static class MetaCiEnvVarUpdateCommand
     const string optionDescription = "Environment variable description.";
 
     return new Option<string?>(
-      new[]
-      {
-        optionName,
-        optionShort
-      },
-      () => null,
-      optionDescription
-    );
+      optionName,
+      optionShort
+    )
+    {
+      DefaultValueFactory = argumentResult => null, Description = optionDescription
+    };
   }
 }

@@ -18,8 +18,14 @@ public static class MetaCiEnvVarRemoveCommand
     {
       projectMetadata, name
     };
-    command.AddAlias(CommandAlias);
-    command.SetHandler(MetaCiEnvVarRemoveEntrypoint.CreateHandler(dependencies), projectMetadata, name);
+    command.Aliases.Add(CommandAlias);
+    command.SetAction(parseResult => MetaCiEnvVarRemoveEntrypoint
+      .CreateHandler(dependencies)
+      .Invoke(
+        parseResult.GetRequiredValue(projectMetadata),
+        parseResult.GetRequiredValue(name)
+      )
+    );
 
     return command;
   }

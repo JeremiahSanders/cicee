@@ -10,10 +10,10 @@ public static class EnvRequireCommand
   public static Command Create(ICommandDependencies dependencies)
   {
     Option<string?> projectRoot = ProjectRootOption.CreateOptional(dependencies);
-    Option<string?> file = ProjectMetadataFile(
-      () =>
+    Option<string?> file = ProjectMetadataFile(() =>
       {
         LanguageExt.Option<string> possibleValue = ProjectMetadataOption.GetDefaultMetadataPathProvider(dependencies);
+
         return possibleValue.IsSome ? possibleValue.IfNone(string.Empty) : null;
       }
     );
@@ -21,29 +21,28 @@ public static class EnvRequireCommand
     {
       projectRoot, file
     };
-    command.SetHandler(
-      (root, filePath) => EnvRequireEntrypoint.HandleAsync(dependencies, root, filePath),
-      projectRoot,
-      file
+    command.SetAction(parseResult => EnvRequireEntrypoint.HandleAsync(
+        dependencies,
+        parseResult.GetValue(projectRoot),
+        parseResult.GetValue(file)
+      )
     );
+
     return command;
   }
 
   private static Option<string?> ProjectMetadataFile(Func<string?> getDefaultValue)
   {
     return new Option<string?>(
-      new[]
-      {
-        "--metadata",
-        "-m",
-        "--file",
-        "-f"
-      },
-      getDefaultValue,
-      description: "Project metadata file."
+      name: "--metadata",
+      "-m",
+      "--file",
+      "-f"
     )
     {
-      IsRequired = false
+      Description = "Project metadata file.",
+      Required = false,
+      DefaultValueFactory = argumentResult => getDefaultValue()
     };
   }
 }

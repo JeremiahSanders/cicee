@@ -18,10 +18,13 @@ public static class MetaVersionCommand
     {
       projectMetadata
     };
-    command.SetHandler(MetaVersionEntrypoint.CreateHandler(dependencies), projectMetadata);
+    command.SetAction(parseResult => MetaVersionEntrypoint
+      .CreateHandler(dependencies)
+      .Invoke(parseResult.GetRequiredValue(projectMetadata))
+    );
 
-    command.AddCommand(MetaVersionBumpCommand.Create(dependencies));
-    command.AddCommand(MetaVersionSetCommand.Create(dependencies));
+    command.Add(MetaVersionBumpCommand.Create(dependencies));
+    command.Add(MetaVersionSetCommand.Create(dependencies));
 
     return command;
   }

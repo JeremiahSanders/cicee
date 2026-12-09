@@ -10,15 +10,11 @@ public static class InitCommand
   private static Option<string?> ImageOption()
   {
     return new Option<string?>(
-      new[]
-      {
-        "--image",
-        "-i"
-      },
-      description: "Base CI image for $PROJECT_ROOT/ci/Dockerfile."
+      name: "--image",
+      "-i"
     )
     {
-      IsRequired = false
+      Description = "Base CI image for $PROJECT_ROOT/ci/Dockerfile.", Required = false
     };
   }
 
@@ -31,14 +27,15 @@ public static class InitCommand
     {
       projectRoot, image, force
     };
-    command.SetHandler(
-      (root, imageName, forceValue) => InitEntrypoint.HandleAsync(dependencies, root, imageName, forceValue),
-      projectRoot,
-      image,
-      force
+    command.SetAction(parseResult => InitEntrypoint.HandleAsync(
+        dependencies,
+        parseResult.GetRequiredValue(projectRoot),
+        parseResult.GetValue(image),
+        parseResult.GetValue(force)
+      )
     );
 
-    command.AddCommand(RepositoryCommand.Create(dependencies));
+    command.Add(RepositoryCommand.Create(dependencies));
 
     return command;
   }

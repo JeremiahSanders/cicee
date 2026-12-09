@@ -14,10 +14,11 @@ public static class TemplateInitCommand
     {
       projectRoot, force
     };
-    command.SetHandler(
-      (rootValue, forceValue) => TemplateInitEntrypoint.HandleAsync(dependencies, rootValue, forceValue),
-      projectRoot,
-      force
+    command.SetAction(parseResult => TemplateInitEntrypoint.HandleAsync(
+        dependencies,
+        parseResult.GetRequiredValue(projectRoot),
+        parseResult.GetValue(force)
+      )
     );
 
     return command;

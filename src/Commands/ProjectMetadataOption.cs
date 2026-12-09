@@ -12,16 +12,13 @@ public static class ProjectMetadataOption
   public static System.CommandLine.Option<string> Of(Func<string> getDefaultValue, bool isRequired = true)
   {
     return new System.CommandLine.Option<string>(
-      new[]
-      {
-        "--metadata",
-        "-m"
-      },
-      getDefaultValue,
-      description: "Project metadata file path."
+      name: "--metadata",
+      "-m"
     )
     {
-      IsRequired = isRequired
+      DefaultValueFactory = argumentResult => getDefaultValue(),
+      Description = "Project metadata file path.",
+      Required = isRequired
     };
   }
 
@@ -43,8 +40,7 @@ public static class ProjectMetadataOption
     {
       return dependencies
         .TryGetCurrentDirectory()
-        .Map(
-          currentDirectory => ProjectMetadataLoader.CreateDefaultMetadataFileName(
+        .Map(currentDirectory => ProjectMetadataLoader.CreateDefaultMetadataFileName(
             dependencies.CombinePath,
             currentDirectory
           )
